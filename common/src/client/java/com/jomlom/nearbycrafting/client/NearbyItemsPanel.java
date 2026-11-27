@@ -3,6 +3,7 @@ package com.jomlom.nearbycrafting.client;
 import com.jomlom.nearbycrafting.mixin.client.RecipeBookComponentAccessor;
 import com.jomlom.nearbycrafting.mixin.client.RecipeBookPageAccessor;
 import com.jomlom.recipebookaccess.network.ClientItemsReciever;
+import com.jomlom.recipebookaccess.util.RecipeBookAccessUtils;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
@@ -12,7 +13,6 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.AbstractCraftingMenu;
 import net.minecraft.world.inventory.RecipeBookMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -120,7 +120,7 @@ public class NearbyItemsPanel {
     }
 
     private static boolean hasPlacedItems(RecipeBookMenu menu) {
-        return menu instanceof AbstractCraftingMenu craftingMenu && craftingMenu.getInputGridSlots().stream().anyMatch(slot -> slot.hasItem());
+        return RecipeBookAccessUtils.gridSlots(menu).stream().anyMatch(slot -> slot.hasItem());
     }
 
     private static List<NearbyItem> visibleItems(Inventory inventory, @Nullable List<Ingredient> requirements) {
