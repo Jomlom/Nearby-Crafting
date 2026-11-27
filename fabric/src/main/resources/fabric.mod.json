@@ -37,7 +37,7 @@
 		"minecraft": ">=26.2 <26.3",
 		"java": ">=25",
 		"fabric-api": "*",
-		"recipebookaccess": ">=1.4.0",
+		"recipebookaccess": ">=1.5.0",
 		"modmenu": ">=18.0.0"
 	}
 }
