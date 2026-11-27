@@ -4,6 +4,7 @@
   "package": "com.jomlom.nearbycrafting.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
+    "AbstractFurnaceMenuMixin",
     "AbstractHorseAccessor",
     "CraftingScreenHandlerMixin",
     "PlayerScreenHandlerMixin"
