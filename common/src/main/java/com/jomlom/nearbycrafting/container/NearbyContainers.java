@@ -33,6 +33,7 @@ import java.util.Set;
 public class NearbyContainers {
 
     public static final String NAMESPACE = "minecraft";
+    public static final String VISUAL_WORKBENCH = "visualworkbench";
 
     public static final String INVENTORY_GROUP = "inventory_containers";
     public static final String ENTITY_GROUP = "entities";
@@ -141,6 +142,9 @@ public class NearbyContainers {
             return null;
         }
         ResourceLocation blockId = BuiltInRegistries.BLOCK.getKey(blockEntity.getBlockState().getBlock());
+        if (blockId.getNamespace().equals(VISUAL_WORKBENCH)) {
+            return null;
+        }
         return Services.CONFIG.isContainerBlockEnabled(blockId.getNamespace(), blockId.toString()) ? container : null;
     }
 
