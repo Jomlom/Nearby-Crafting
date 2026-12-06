@@ -36,4 +36,9 @@ public abstract class CraftingScreenHandlerMixin implements RecipeBookInventoryP
     public boolean isActive() {
         return Services.CONFIG.craftingTableCanReach();
     }
+
+    @Override
+    public boolean persistentInventory() {
+        return ((Object) this).getClass() != CraftingMenu.class;
+    }
 }
