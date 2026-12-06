@@ -61,6 +61,8 @@ public class NearbyCraftingCommon {
             if (!(blockEntity instanceof Container)) continue;
 
             ResourceLocation blockId = BuiltInRegistries.BLOCK.getKey(block);
+            if (BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(blockEntity.getType()).getNamespace().equals(NearbyContainers.VISUAL_WORKBENCH)) continue;
+
             toggles.computeIfAbsent(blockId.getNamespace(), unused -> new HashMap<>())
                     .putIfAbsent(blockId.toString(), true);
         }
