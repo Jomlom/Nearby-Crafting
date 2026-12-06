@@ -8,32 +8,36 @@ import com.jomlom.recipebookaccess.network.ClientItemsReciever;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.CraftingScreen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
+import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.RecipeBookMenu;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin({CraftingScreen.class, InventoryScreen.class})
-public abstract class RecipeBookScreenMixin<T extends AbstractContainerMenu> extends AbstractContainerScreen<T> {
+@Mixin(AbstractContainerScreen.class)
+public abstract class RecipeBookScreenMixin<T extends AbstractContainerMenu> extends Screen {
+
+    @Shadow @Final protected T menu;
+    @Shadow protected int leftPos;
+    @Shadow protected int topPos;
 
     @Unique private Button nearbycrafting$priorityButton;
 
-    protected RecipeBookScreenMixin(T menu, Inventory inventory, Component title) {
-        super(menu, inventory, title);
+    protected RecipeBookScreenMixin(Component title) {
+        super(title);
     }
 
     @Inject(method = "init", at = @At("TAIL"))
     private void nearbycrafting$initPriorityButton(CallbackInfo ci) {
-        if (!(this.menu instanceof RecipeBookInventoryProvider)) {
+        if (!(this.menu instanceof RecipeBookInventoryProvider) || !((Object) this instanceof RecipeUpdateListener)) {
             this.nearbycrafting$priorityButton = null;
             return;
         }
@@ -51,22 +55,14 @@ public abstract class RecipeBookScreenMixin<T extends AbstractContainerMenu> ext
         if (this.nearbycrafting$priorityButton == null) {
             return;
         }
-        boolean show = ClientItemsReciever.isActive() && this.nearbycrafting$recipeBook().isVisible() && NearbyItemsPanelConfig.enabled();
+        boolean show = ClientItemsReciever.isActive() && ((RecipeUpdateListener) this).getRecipeBookComponent().isVisible() && NearbyItemsPanelConfig.enabled();
         this.nearbycrafting$priorityButton.visible = show;
         if (show) {
             NearbyItemsPanel.extract(graphics, this.font, this.minecraft.player.getInventory(), this.leftPos, this.topPos,
-                    NearbyItemsPanel.requirements(this.nearbycrafting$recipeBook(), (RecipeBookMenu<?>) this.menu));
+                    NearbyItemsPanel.requirements(((RecipeUpdateListener) this).getRecipeBookComponent(), (RecipeBookMenu<?>) this.menu));
             this.nearbycrafting$priorityButton.setPosition(NearbyItemsPanel.buttonX(this.leftPos), NearbyItemsPanel.buttonY(this.topPos));
             this.nearbycrafting$priorityButton.render(graphics, mouseX, mouseY, a);
         }
-    }
-
-    @Unique
-    private RecipeBookComponent nearbycrafting$recipeBook() {
-        Object screen = this;
-        return screen instanceof CraftingScreenAccessor crafting
-                ? crafting.nearbycrafting$getRecipeBookComponent()
-                : ((InventoryScreenAccessor) screen).nearbycrafting$getRecipeBookComponent();
     }
 
     @Unique
